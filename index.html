@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dự đoán GPA – Ngành Luật SGU (K2024–2028)</title>
+  <meta name="description" content="Công cụ tính và dự đoán GPA, lập kế hoạch học cải thiện cho sinh viên ngành Luật, Trường Đại học Sài Gòn.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Trường Đại học Sài Gòn · Ngành Luật · 7380101 · Chu kỳ 2024–2028</p>
+      <h1>Tính &amp; dự đoán GPA, lập kế hoạch học cải thiện</h1>
+      <p class="sub">Nhập điểm hệ 10 của từng học phần – hệ thống tự quy đổi điểm chữ, GPA hệ 4 theo thang điểm mới và gợi ý môn nên học cải thiện.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+
+  <nav class="tabs wrap" role="tablist">
+    <button class="tab active" data-tab="grades">📒 Bảng điểm</button>
+    <button class="tab" data-tab="predict">🎯 Dự đoán &amp; mục tiêu</button>
+    <button class="tab" data-tab="improve">📈 Học cải thiện</button>
+    <button class="tab" data-tab="exam">🧮 Điểm thi cần đạt</button>
+    <button class="tab" data-tab="scale">📐 Thang điểm</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- BẢNG ĐIỂM -->
+    <section class="panel active" id="tab-grades">
+      <div class="toolbar">
+        <label>Lọc học kỳ
+          <select id="filterSem">
+            <option value="">Tất cả</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="includeF"> Tính môn F (chưa học lại) vào GPA hiện tại</label>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="btnExport">⬇ Xuất dữ liệu</button>
+        <label class="btn ghost">⬆ Nhập dữ liệu<input type="file" id="fileImport" accept="application/json" hidden></label>
+        <button class="btn danger ghost" id="btnReset">Xóa toàn bộ</button>
+      </div>
+      <div id="program"></div>
+    </section>
+
+    <!-- DỰ ĐOÁN -->
+    <section class="panel" id="tab-predict">
+      <div class="card">
+        <h2>Mục tiêu GPA tốt nghiệp</h2>
+        <div class="row">
+          <label>GPA mục tiêu (hệ 4)
+            <input type="number" id="target" min="0" max="4" step="0.01">
+          </label>
+          <div class="quick" id="quickTargets"></div>
+        </div>
+        <div id="predictResult"></div>
+      </div>
+      <div class="card">
+        <h2>Nếu các học phần còn lại đều đạt…</h2>
+        <p class="muted">Dự báo GPA tốt nghiệp khi toàn bộ tín chỉ còn lại (tính cả môn F phải học lại) đạt cùng một mức điểm.</p>
+        <div id="scenarioTable"></div>
+      </div>
+    </section>
+
+    <!-- HỌC CẢI THIỆN -->
+    <section class="panel" id="tab-improve">
+      <div class="card">
+        <h2>Gợi ý học cải thiện</h2>
+        <p class="muted">Điểm học lại được giả định thay thế điểm cũ nếu cao hơn (lấy điểm cao nhất). Hãy kiểm tra lại quy chế học vụ hiện hành của trường.</p>
+        <div class="row">
+          <label>Điểm dự kiến khi học lại (hệ 10)
+            <input type="number" id="retakeDefault" min="0" max="10" step="0.1" value="8.5">
+          </label>
+          <button class="btn" id="btnSuggest">✨ Gợi ý ít môn nhất để đạt mục tiêu</button>
+          <button class="btn ghost" id="btnClearRetake">Bỏ chọn tất cả</button>
+        </div>
+        <div id="improveSummary"></div>
+        <div id="improveTable"></div>
+      </div>
+    </section>
+
+    <!-- ĐIỂM THI CẦN ĐẠT -->
+    <section class="panel" id="tab-exam">
+      <div class="card narrow">
+        <h2>Cần bao nhiêu điểm thi cuối kỳ?</h2>
+        <p class="muted">Điểm học phần = Điểm quá trình × (1 − trọng số thi) + Điểm thi × trọng số thi. Trọng số thực tế xem trong đề cương từng học phần.</p>
+        <div class="grid2">
+          <label>Điểm quá trình (hệ 10)<input type="number" id="exProcess" min="0" max="10" step="0.1" value="7"></label>
+          <label>Trọng số thi cuối kỳ (%)<input type="number" id="exWeight" min="1" max="100" step="5" value="50"></label>
+        </div>
+        <div id="examResult"></div>
+      </div>
+    </section>
+
+    <!-- THANG ĐIỂM -->
+    <section class="panel" id="tab-scale">
+      <div class="card narrow">
+        <h2>Thang điểm quy đổi</h2>
+        <div id="scaleTable"></div>
+        <p class="muted small">Ghi chú: ảnh bảng điểm gốc ghi D+ là “5.5 – 6.4” (trùng với C); trang web áp dụng D+ = 5.0 – 5.4 theo thang chuẩn tín chỉ. Điểm học phần được làm tròn đến 1 chữ số thập phân trước khi quy đổi.</p>
+        <h3>Xếp loại tốt nghiệp (theo GPA hệ 4)</h3>
+        <div id="classTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    Dữ liệu học phần: Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028 (<a href="https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028" target="_blank" rel="noopener">daotao.sgu.edu.vn</a>).
+    Dữ liệu điểm chỉ lưu trên trình duyệt của bạn. Công cụ tham khảo, không thay thế kết quả chính thức của nhà trường.
+  </footer>
+
+  <script src="data/courses.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
