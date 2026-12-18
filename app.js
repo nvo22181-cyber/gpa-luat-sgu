@@ -466,6 +466,27 @@
       if (!confirm("Xóa toàn bộ điểm đã nhập?")) return;
       state = structuredClone(defaults); save(); $("#includeF").checked = false; renderProgram();
     });
+
+    // Donate QR modal & copy account number
+    const modal = $("#donateModal");
+    const openDonate = () => { if (modal) modal.hidden = false; };
+    const closeDonate = () => { if (modal) modal.hidden = true; };
+    $("#btnOpenDonate")?.addEventListener("click", openDonate);
+    $("#btnOpenDonate2")?.addEventListener("click", openDonate);
+    $("#btnZoomQr")?.addEventListener("click", openDonate);
+    $$("[data-close-donate]").forEach((el) => el.addEventListener("click", closeDonate));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal && !modal.hidden) closeDonate(); });
+    $$("[data-copy-acct]").forEach((btn) => btn.addEventListener("click", async () => {
+      const acct = btn.dataset.copyAcct;
+      try { await navigator.clipboard.writeText(acct); }
+      catch {
+        const ta = Object.assign(document.createElement("textarea"), { value: acct });
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      const prev = btn.textContent;
+      btn.textContent = "✓ Đã chép STK";
+      setTimeout(() => (btn.textContent = prev), 1800);
+    }));
   }
 
   bind();

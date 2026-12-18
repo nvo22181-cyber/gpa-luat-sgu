@@ -7,12 +7,15 @@
   <meta name="description" content="Công cụ tính và dự đoán GPA, lập kế hoạch học cải thiện cho sinh viên ngành Luật, Trường Đại học Sài Gòn.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="hero">
     <div class="wrap">
-      <p class="eyebrow">Trường Đại học Sài Gòn · Ngành Luật · 7380101 · Chu kỳ 2024–2028</p>
+      <div class="hero-top">
+        <p class="eyebrow">Trường Đại học Sài Gòn · Ngành Luật · 7380101 · Chu kỳ 2024–2028</p>
+        <button type="button" class="donate-btn" id="btnOpenDonate">☕ Ủng hộ tác giả</button>
+      </div>
       <h1>Tính &amp; dự đoán GPA, lập kế hoạch học cải thiện</h1>
       <p class="sub">Nhập điểm hệ 10 của từng học phần – hệ thống tự quy đổi điểm chữ, GPA hệ 4 theo thang điểm mới và gợi ý môn nên học cải thiện.</p>
       <div class="stats" id="stats"></div>
@@ -117,12 +120,53 @@
     </section>
   </main>
 
+  <section class="wrap donate-section">
+    <div class="card donate-card">
+      <div class="donate-qr-wrap" id="btnZoomQr" title="Nhấn để phóng to mã QR">
+        <img src="assets/donate-qr.png" alt="Mã VietQR Sacombank - VÕ THANH NHÀN - 070152061690" loading="lazy">
+      </div>
+      <div class="donate-info">
+        <span class="pill ok">☕ Ủng hộ duy trì trang web</span>
+        <h2>Mời tác giả một ly cà phê</h2>
+        <p class="muted">Nếu công cụ giúp bạn tính GPA và lập kế hoạch học cải thiện thuận tiện hơn, bạn có thể quét mã VietQR bên cạnh hoặc chuyển khoản nhanh Napas 247:</p>
+        <div class="bank-box">
+          <div><span class="k">Ngân hàng</span><b>Sacombank</b></div>
+          <div><span class="k">Chủ tài khoản</span><b>VÕ THANH NHÀN</b></div>
+          <div><span class="k">Số tài khoản</span><b class="acct-num">070152061690</b></div>
+        </div>
+        <div class="row" style="margin:12px 0 0">
+          <button type="button" class="btn" data-copy-acct="070152061690">📋 Sao chép STK</button>
+          <button type="button" class="btn ghost" id="btnOpenDonate2">🔍 Phóng to mã QR</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal" id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
+    <div class="modal-backdrop" data-close-donate></div>
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close-donate aria-label="Đóng">✕</button>
+      <h2 id="donateModalTitle">☕ Ủng hộ tác giả</h2>
+      <p class="muted small">Quét mã VietQR bằng app ngân hàng bất kỳ (Sacombank / Napas 247).</p>
+      <img class="modal-qr" src="assets/donate-qr.png" alt="Mã VietQR Sacombank - VÕ THANH NHÀN - 070152061690">
+      <div class="bank-box compact">
+        <div><span class="k">Ngân hàng</span><b>Sacombank</b></div>
+        <div><span class="k">Chủ TK</span><b>VÕ THANH NHÀN</b></div>
+        <div><span class="k">Số TK</span><b class="acct-num">070152061690</b></div>
+      </div>
+      <div class="row" style="justify-content:center;margin:12px 0 0">
+        <button type="button" class="btn" data-copy-acct="070152061690">📋 Sao chép STK</button>
+        <a class="btn ghost" href="assets/donate-qr.png" download="VietQR-VoThanhNhan-Sacombank.png">⬇ Tải ảnh QR</a>
+      </div>
+    </div>
+  </div>
+
   <footer class="wrap foot">
     Dữ liệu học phần: Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028 (<a href="https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028" target="_blank" rel="noopener">daotao.sgu.edu.vn</a>).
     Dữ liệu điểm chỉ lưu trên trình duyệt của bạn. Công cụ tham khảo, không thay thế kết quả chính thức của nhà trường.
   </footer>
 
-  <script src="data/courses.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data/courses.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
