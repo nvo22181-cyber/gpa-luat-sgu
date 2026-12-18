@@ -34,6 +34,7 @@
   const badge = (g) => `<span class="badge ${cls(g.letter)}">${g.letter}</span>`;
   const gradClass = (gpa) => GRAD_CLASSES.find((c) => gpa >= c.min).name;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
 
   const groups = P.blocks.flatMap((b) => b.groups.map((g) => ({ ...g, block: b })));
   const courseIndex = {};
@@ -103,25 +104,34 @@
   // ---------- Program (bảng điểm) ----------
   function renderProgram() {
     const sem = $("#filterSem").value;
+    const rawQ = ($("#searchCourse")?.value || "").trim();
+    const q = norm(rawQ);
     let html = "";
+    let matchCount = 0;
     for (const b of P.blocks) {
-      html += `<div class="block"><div class="block-head"><h2>${esc(b.name)}</h2><span class="pill">${b.credits} TC tính GPA</span></div>`;
+      let blockBody = "";
       for (const g of b.groups) {
-        html += `<div class="group-head"><h3>${esc(g.name)}</h3><span class="pill" data-gpill="${g.id}"></span></div>`;
+        const list = groupCourses(g).filter((c) => {
+          if (sem && String(c.semester) !== sem) return false;
+          if (q && !norm(c.code).includes(q) && !norm(c.name).includes(q)) return false;
+          return true;
+        });
+        if (q && !list.length) continue;
+        matchCount += list.length;
+        blockBody += `<div class="group-head"><h3>${esc(g.name)}</h3><span class="pill" data-gpill="${g.id}"></span></div>`;
         if (g.type === "alternative") {
-          html += `<div class="alt-choice">${g.options.map((o) => `
+          blockBody += `<div class="alt-choice">${g.options.map((o) => `
             <label class="check"><input type="radio" name="tn" value="${o.id}" ${state.tn === o.id ? "checked" : ""}> ${esc(o.name)}</label>`).join("")}</div>`;
         }
-        const list = groupCourses(g).filter((c) => !sem || String(c.semester) === sem);
-        if (!list.length) { html += `<p class="muted" style="padding:0 20px 10px">Không có học phần ở học kỳ này.</p>`; continue; }
-        html += `<div class="tbl-wrap"><table><thead><tr>
+        if (!list.length) { blockBody += `<p class="muted" style="padding:0 20px 10px">Không có học phần ở học kỳ này.</p>`; continue; }
+        blockBody += `<div class="tbl-wrap"><table><thead><tr>
             ${g.type === "elective" ? '<th class="num">Chọn</th>' : ""}
             <th>Mã HP</th><th>Tên học phần</th><th class="num">TC</th><th class="num hide-sm">HK</th>
             <th class="hide-sm">Học trước</th><th class="num">Điểm hệ 10</th><th class="num">Chữ</th><th class="num">Hệ 4</th>
           </tr></thead><tbody>`;
         for (const c of list) {
           const pre = c.prereq.length ? c.prereq.map((p) => `<span title="${esc(courseIndex[p]?.name || "")}">${p}</span>`).join(", ") : (c.note || "");
-          html += `<tr data-row="${c.code}">
+          blockBody += `<tr data-row="${c.code}">
             ${g.type === "elective" ? `<td class="num sel"><input type="checkbox" data-pick="${c.code}" ${state.picked[c.code] ? "checked" : ""}></td>` : ""}
             <td class="code">${c.code}</td>
             <td>${esc(c.name)}${g.gpa ? "" : ' <span class="nogpa">(không tính GPA)</span>'}</td>
@@ -133,9 +143,15 @@
             <td class="num" data-gp="${c.code}"></td>
           </tr>`;
         }
-        html += `</tbody></table></div>`;
+        blockBody += `</tbody></table></div>`;
       }
-      html += `</div>`;
+      if (q && !blockBody) continue;
+      html += `<div class="block"><div class="block-head"><h2>${esc(b.name)}</h2><span class="pill">${b.credits} TC tính GPA</span></div>${blockBody}</div>`;
+    }
+    if (q) {
+      html = matchCount
+        ? `<p class="search-info">Tìm thấy <b>${matchCount}</b> học phần khớp với “${esc(rawQ)}”.</p>` + html
+        : `<div class="card"><p class="muted" style="margin:0">Không tìm thấy học phần nào khớp với “${esc(rawQ)}”.</p></div>`;
     }
     $("#program").innerHTML = html;
     refreshRows();
@@ -328,6 +344,7 @@
     const sems = [...new Set(Object.values(courseIndex).map((c) => c.semester))].sort((a, b) => a - b);
     $("#filterSem").innerHTML += sems.map((s) => `<option value="${s}">Học kỳ ${s}</option>`).join("");
     $("#filterSem").addEventListener("change", renderProgram);
+    $("#searchCourse").addEventListener("input", renderProgram);
     $("#includeF").checked = state.includeF;
     $("#includeF").addEventListener("change", (e) => { state.includeF = e.target.checked; save(); refreshRows(); });
 

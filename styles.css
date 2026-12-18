@@ -69,11 +69,13 @@ a { color: var(--brand-2); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
 label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); }
-input[type=number], select {
+input[type=number], input[type=search], select {
   font: inherit; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line);
   border-radius: 10px; background: #fff; min-width: 120px;
 }
-input[type=number]:focus, select:focus { outline: 2px solid rgba(179,52,63,.25); border-color: var(--brand-2); }
+input[type=search] { min-width: 280px; }
+input[type=number]:focus, input[type=search]:focus, select:focus { outline: 2px solid rgba(179,52,63,.25); border-color: var(--brand-2); }
+.search-info { font-size: .88rem; color: var(--muted); margin: 0 0 12px; }
 
 .btn {
   font: inherit; font-size: .9rem; border: 1px solid var(--brand); background: var(--brand); color: #fff;
@@ -133,4 +135,5 @@ tr.disabled td.sel { opacity: 1; }
   .grid2 { grid-template-columns: 1fr; }
   th.hide-sm, td.hide-sm { display: none; }
   .stat .v { font-size: 1.3rem; }
+  .search-box, input[type=search] { width: 100%; min-width: 0; }
 }
