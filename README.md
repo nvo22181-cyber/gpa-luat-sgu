@@ -20,19 +20,19 @@ Sau khi sửa `data/courses.js`, chạy `node tools/export-data.js` để cập 
 
 Tổng 125 TC tính GPA = Đại cương 22 + Cơ sở ngành 21 (17 bắt buộc + 4 tự chọn) + Ngành 82 (66 bắt buộc + 6 tốt nghiệp + 10 tự chọn). GDQP-AN (11 TC) và GDTC (1 + 2 TC tự chọn) không tính GPA.
 
-## Thang điểm
+## Thang điểm (áp dụng từ khóa tuyển sinh 2025)
 | Hệ 10 | Chữ | Hệ 4 |
 |---|---|---|
-| 8.5 – 10 | A | 4.0 |
-| 8.0 – 8.4 | B+ | 3.5 |
-| 7.0 – 7.9 | B | 3.0 |
-| 6.5 – 6.9 | C+ | 2.5 |
-| 5.5 – 6.4 | C | 2.0 |
-| 5.0 – 5.4 | D+ | 1.5 |
-| 4.0 – 4.9 | D | 1.0 |
+| 8.5 – 10.0 | A | 4.0 |
+| 7.8 – 8.4 | B+ | 3.5 |
+| 7.0 – 7.7 | B | 3.0 |
+| 6.3 – 6.9 | C+ | 2.5 |
+| 5.5 – 6.2 | C | 2.0 |
+| 4.8 – 5.4 | D+ | 1.5 |
+| 4.0 – 4.7 | D | 1.0 |
 | < 4.0 | F | 0 |
 
-> Bảng gốc ghi D+ = 5.5 – 6.4 (trùng C); web áp dụng 5.0 – 5.4. Sửa trong `window.GRADE_SCALE` nếu cần.
+Điểm chữ đặc biệt (không tính vào GPA): `M` (miễn học & công nhận TC), `H` (hoãn thi), `X` (chưa đủ dữ liệu), `R` (rút học phần).
 
 ## Chạy cục bộ
 Mở trực tiếp `index.html` bằng trình duyệt.

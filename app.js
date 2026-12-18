@@ -3,6 +3,8 @@
 
   const P = window.PROGRAM;
   const SCALE = window.GRADE_SCALE;
+  const SPECIAL = window.SPECIAL_GRADES || [];
+  const SPECIAL_MAP = Object.fromEntries(SPECIAL.map((s) => [s.letter, s]));
   const STORE_KEY = "gpa-luat-sgu-2428";
   const GRAD_CLASSES = [
     { min: 3.6, name: "Xuất sắc" },
@@ -30,8 +32,20 @@
   const round1 = (x) => Math.round(x * 10 + 1e-9) / 10;
   const fmt = (x, d = 2) => (x == null || isNaN(x) ? "—" : x.toFixed(d));
   const gradeOf = (score) => SCALE.find((g) => round1(score) >= g.min);
+  const parseEntry = (val) => {
+    if (val == null || val === "") return null;
+    if (typeof val === "number") return isNaN(val) || val < 0 || val > 10 ? null : { special: false, num: val, grade: gradeOf(val) };
+    const s = String(val).trim().toUpperCase();
+    if (!s) return null;
+    if (SPECIAL_MAP[s]) return { special: true, ...SPECIAL_MAP[s] };
+    const n = Number(s.replace(",", "."));
+    if (isNaN(n) || n < 0 || n > 10) return null;
+    return { special: false, num: n, grade: gradeOf(n) };
+  };
   const cls = (letter) => "g-" + letter.replace("+", "p");
-  const badge = (g) => `<span class="badge ${cls(g.letter)}">${g.letter}</span>`;
+  const badge = (g) => g.special
+    ? `<span class="badge g-S" title="${esc(g.desc)}">${g.letter}</span>`
+    : `<span class="badge ${cls(g.letter)}">${g.letter}</span>`;
   const gradClass = (gpa) => GRAD_CLASSES.find((c) => gpa >= c.min).name;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
@@ -58,22 +72,29 @@
   }
 
   // ---------- Core calculation ----------
-  /** scoreFn(code) trả về điểm hệ 10 (hoặc undefined) dùng cho tính toán. */
+  /** scoreFn(code) trả về điểm hệ 10 hoặc điểm chữ đặc biệt (M/H/X/R). */
   function compute(scoreFn = (code) => state.scores[code]) {
-    let pts = 0, sum10 = 0, passed = 0, failed = 0, failedPts10 = 0, remaining = 0, planTotal = 0;
+    let pts = 0, sum10 = 0, passed = 0, exempt = 0, failed = 0, failedPts10 = 0, remaining = 0, planTotal = 0;
     let ngPassed = 0, ngRequired = 0;
     const perGroup = {};
     for (const g of groups) {
       let gPassed = 0;
       for (const c of groupCourses(g)) {
         if (!isActive(g, c)) continue;
-        const s = scoreFn(c.code);
-        if (s == null || s === "") continue;
-        const gr = gradeOf(s);
+        const entry = parseEntry(scoreFn(c.code));
+        if (!entry) continue;
+        if (entry.special) {
+          if (entry.creditCounted) {
+            if (!g.gpa) ngPassed += c.credits;
+            else { exempt += c.credits; gPassed += c.credits; }
+          }
+          continue;
+        }
+        const gr = entry.grade;
         if (!g.gpa) { if (gr.letter !== "F") ngPassed += c.credits; continue; }
-        if (gr.letter === "F") { failed += c.credits; failedPts10 += round1(s) * c.credits; continue; }
+        if (gr.letter === "F") { failed += c.credits; failedPts10 += round1(entry.num) * c.credits; continue; }
         passed += c.credits; gPassed += c.credits;
-        pts += gr.gpa * c.credits; sum10 += round1(s) * c.credits;
+        pts += gr.gpa * c.credits; sum10 += round1(entry.num) * c.credits;
       }
       const req = requiredCredits(g);
       if (!g.gpa) { ngRequired += req; perGroup[g.id] = { req, passed: null }; continue; }
@@ -84,19 +105,21 @@
     const denom = state.includeF ? passed + failed : passed;
     const gpa = denom ? pts / denom : null;
     const gpa10 = denom ? (sum10 + (state.includeF ? failedPts10 : 0)) / denom : null;
-    return { pts, passed, failed, remaining, planTotal, gpa, gpa10, ngPassed, ngRequired, perGroup };
+    return { pts, passed, exempt, failed, remaining, planTotal, gpa, gpa10, ngPassed, ngRequired, perGroup };
   }
   const project = (r, avg) => (r.passed + r.remaining ? (r.pts + r.remaining * avg) / (r.passed + r.remaining) : null);
 
   // ---------- Header stats ----------
   function renderStats() {
     const r = compute();
-    const progress = r.planTotal ? (r.passed / r.planTotal) * 100 : 0;
+    const earned = r.passed + r.exempt;
+    const progress = r.planTotal ? (earned / r.planTotal) * 100 : 0;
     $("#stats").innerHTML = `
       <div class="stat"><div class="k">GPA tích lũy (hệ 4)</div><div class="v">${fmt(r.gpa)}</div><div class="s">${r.gpa != null ? gradClass(r.gpa) : "Chưa có điểm"}</div></div>
       <div class="stat"><div class="k">Điểm TB hệ 10</div><div class="v">${fmt(r.gpa10)}</div><div class="s">Có trọng số tín chỉ</div></div>
-      <div class="stat"><div class="k">TC tích lũy (tính GPA)</div><div class="v">${r.passed}<small style="font-size:.9rem;opacity:.8"> / ${r.planTotal}</small></div>
-        <div class="bar" style="background:rgba(255,255,255,.2)"><span style="width:${progress.toFixed(1)}%"></span></div></div>
+      <div class="stat"><div class="k">TC tích lũy</div><div class="v">${earned}<small style="font-size:.9rem;opacity:.8"> / ${r.planTotal}</small></div>
+        <div class="bar" style="background:rgba(255,255,255,.2)"><span style="width:${progress.toFixed(1)}%"></span></div>
+        ${r.exempt ? `<div class="s">Gồm ${r.exempt} TC miễn học (M)</div>` : ""}</div>
       <div class="stat"><div class="k">Môn F cần học lại</div><div class="v">${r.failed} TC</div><div class="s">${r.failed ? "Ưu tiên học lại!" : "Không có"}</div></div>
       <div class="stat"><div class="k">GDQP-AN &amp; GDTC</div><div class="v">${r.ngPassed}<small style="font-size:.9rem;opacity:.8"> / ${r.ngRequired}</small></div><div class="s">Điều kiện, không tính GPA</div></div>`;
   }
@@ -138,7 +161,7 @@
             <td class="num">${c.credits}</td>
             <td class="num hide-sm">${c.semester}</td>
             <td class="prereq hide-sm">${pre}</td>
-            <td class="num"><input class="score-in" type="number" min="0" max="10" step="0.1" data-score="${c.code}" value="${state.scores[c.code] ?? ""}" placeholder="–"></td>
+            <td class="num"><input class="score-in" type="text" inputmode="decimal" data-score="${c.code}" value="${esc(state.scores[c.code] ?? "")}" placeholder="–" title="Nhập điểm 0–10 hoặc M, H, X, R"></td>
             <td class="num" data-letter="${c.code}"></td>
             <td class="num" data-gp="${c.code}"></td>
           </tr>`;
@@ -148,6 +171,7 @@
       if (q && !blockBody) continue;
       html += `<div class="block"><div class="block-head"><h2>${esc(b.name)}</h2><span class="pill">${b.credits} TC tính GPA</span></div>${blockBody}</div>`;
     }
+    if ($("#btnClearSearch")) $("#btnClearSearch").hidden = !rawQ;
     if (q) {
       html = matchCount
         ? `<p class="search-info">Tìm thấy <b>${matchCount}</b> học phần khớp với “${esc(rawQ)}”.</p>` + html
@@ -159,11 +183,12 @@
 
   function refreshRows() {
     for (const code in courseIndex) {
-      const s = state.scores[code];
+      const entry = parseEntry(state.scores[code]);
       const lt = $(`[data-letter="${code}"]`), gp = $(`[data-gp="${code}"]`);
       if (!lt) continue;
-      if (s == null || s === "") { lt.innerHTML = ""; gp.textContent = ""; }
-      else { const g = gradeOf(s); lt.innerHTML = badge(g); gp.textContent = g.gpa.toFixed(1); }
+      if (!entry) { lt.innerHTML = ""; gp.textContent = ""; }
+      else if (entry.special) { lt.innerHTML = badge(entry); gp.textContent = "—"; }
+      else { lt.innerHTML = badge(entry.grade); gp.textContent = entry.grade.gpa.toFixed(1); }
       const { group } = courseIndex[code];
       const row = $(`[data-row="${code}"]`);
       if (row) row.classList.toggle("disabled", group.type === "elective" && !isActive(group, courseIndex[code]));
@@ -225,11 +250,10 @@
     for (const g of groups) {
       if (!g.gpa) continue;
       for (const c of groupCourses(g)) {
-        const s = state.scores[c.code];
-        if (!isActive(g, c) || s == null || s === "") continue;
-        const gr = gradeOf(s);
-        if (gr.letter === "A") continue;
-        out.push({ ...c, score: Number(s), grade: gr });
+        const entry = parseEntry(state.scores[c.code]);
+        if (!isActive(g, c) || !entry || entry.special) continue;
+        if (entry.grade.letter === "A") continue;
+        out.push({ ...c, score: entry.num, grade: entry.grade });
       }
     }
     return out;
@@ -237,9 +261,9 @@
   const retakeScore = (code) => Number(state.retake[code] ?? $("#retakeDefault").value ?? 8.5);
   function simulatedScoreFn() {
     return (code) => {
-      const s = state.scores[code];
-      if (s == null || s === "") return s;
-      return state.retakeOn[code] ? Math.max(Number(s), retakeScore(code)) : s;
+      const entry = parseEntry(state.scores[code]);
+      if (!entry || entry.special) return state.scores[code];
+      return state.retakeOn[code] ? Math.max(entry.num, retakeScore(code)) : entry.num;
     };
   }
 
@@ -330,10 +354,15 @@
   function renderScale() {
     $("#scaleTable").innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Thang điểm 10</th><th class="num">Điểm chữ</th><th class="num">Thang điểm 4</th><th>Xếp loại</th></tr></thead><tbody>
       ${SCALE.map((g, i) => {
-        const hi = i === 0 ? 10 : (SCALE[i - 1].min - 0.1).toFixed(1);
-        const range = g.letter === "F" ? "< 4.0" : `${g.min.toFixed(1)} – ${typeof hi === "number" ? hi : hi}`;
+        const hi = g.max != null ? g.max.toFixed(1) : (i === 0 ? "10.0" : (SCALE[i - 1].min - 0.1).toFixed(1));
+        const range = g.letter === "F" ? "< 4.0" : `${g.min.toFixed(1)} – ${hi}`;
         return `<tr><td>${range}</td><td class="num">${badge(g)}</td><td class="num">${g.gpa.toFixed(1)}</td><td>${g.rank}</td></tr>`;
       }).join("")}</tbody></table></div>`;
+    if ($("#specialScaleTable")) {
+      $("#specialScaleTable").innerHTML = `<div class="tbl-wrap"><table><thead><tr><th class="num">Điểm chữ</th><th>Ý nghĩa</th></tr></thead><tbody>
+        ${SPECIAL.map((s) => `<tr><td class="num">${badge({ special: true, ...s })}</td><td>${esc(s.desc)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    }
     $("#classTable").innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>GPA hệ 4</th><th>Xếp loại</th></tr></thead><tbody>
       <tr><td>3.60 – 4.00</td><td>Xuất sắc</td></tr><tr><td>3.20 – 3.59</td><td>Giỏi</td></tr>
       <tr><td>2.50 – 3.19</td><td>Khá</td></tr><tr><td>2.00 – 2.49</td><td>Trung bình</td></tr></tbody></table></div>`;
@@ -344,7 +373,12 @@
     const sems = [...new Set(Object.values(courseIndex).map((c) => c.semester))].sort((a, b) => a - b);
     $("#filterSem").innerHTML += sems.map((s) => `<option value="${s}">Học kỳ ${s}</option>`).join("");
     $("#filterSem").addEventListener("change", renderProgram);
-    $("#searchCourse").addEventListener("input", renderProgram);
+    const searchEl = $("#searchCourse");
+    searchEl.addEventListener("input", renderProgram);
+    searchEl.addEventListener("search", renderProgram);
+    searchEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); renderProgram(); } });
+    $("#btnSearch").addEventListener("click", () => { renderProgram(); searchEl.focus(); });
+    $("#btnClearSearch").addEventListener("click", () => { searchEl.value = ""; renderProgram(); searchEl.focus(); });
     $("#includeF").checked = state.includeF;
     $("#includeF").addEventListener("change", (e) => { state.includeF = e.target.checked; save(); refreshRows(); });
 
@@ -359,12 +393,22 @@
       const code = e.target.dataset.score;
       if (!code) return;
       const v = e.target.value.trim();
-      if (v === "") delete state.scores[code];
+      if (v === "") { e.target.setCustomValidity(""); delete state.scores[code]; }
       else {
-        const n = Number(v);
-        if (isNaN(n) || n < 0 || n > 10) { e.target.setCustomValidity("0 – 10"); e.target.reportValidity(); return; }
-        e.target.setCustomValidity("");
-        state.scores[code] = n;
+        const up = v.toUpperCase();
+        if (SPECIAL_MAP[up]) {
+          e.target.setCustomValidity("");
+          state.scores[code] = up;
+        } else {
+          const n = Number(v.replace(",", "."));
+          if (isNaN(n) || n < 0 || n > 10) {
+            e.target.setCustomValidity("Nhập điểm 0 – 10 hoặc M, H, X, R");
+            e.target.reportValidity();
+            return;
+          }
+          e.target.setCustomValidity("");
+          state.scores[code] = n;
+        }
       }
       save(); refreshRows();
     });

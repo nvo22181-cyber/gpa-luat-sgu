@@ -26,7 +26,7 @@ for (const b of P.blocks) {
 }
 
 fs.writeFileSync(path.join(root, "data", "courses.json"),
-  JSON.stringify({ ...P, gradeScale: ctx.window.GRADE_SCALE, flat: rows }, null, 2), "utf8");
+  JSON.stringify({ ...P, gradeScale: ctx.window.GRADE_SCALE, specialGrades: ctx.window.SPECIAL_GRADES, flat: rows }, null, 2), "utf8");
 
 const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
 const header = Object.keys(rows[0]);

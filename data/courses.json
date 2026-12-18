@@ -763,51 +763,81 @@
   "gradeScale": [
     {
       "min": 8.5,
+      "max": 10,
       "letter": "A",
       "gpa": 4,
       "rank": "Giỏi"
     },
     {
-      "min": 8,
+      "min": 7.8,
+      "max": 8.4,
       "letter": "B+",
       "gpa": 3.5,
       "rank": "Khá giỏi"
     },
     {
       "min": 7,
+      "max": 7.7,
       "letter": "B",
       "gpa": 3,
       "rank": "Khá"
     },
     {
-      "min": 6.5,
+      "min": 6.3,
+      "max": 6.9,
       "letter": "C+",
       "gpa": 2.5,
       "rank": "Trung bình khá"
     },
     {
       "min": 5.5,
+      "max": 6.2,
       "letter": "C",
       "gpa": 2,
       "rank": "Trung bình"
     },
     {
-      "min": 5,
+      "min": 4.8,
+      "max": 5.4,
       "letter": "D+",
       "gpa": 1.5,
       "rank": "Trung bình yếu"
     },
     {
       "min": 4,
+      "max": 4.7,
       "letter": "D",
       "gpa": 1,
       "rank": "Yếu"
     },
     {
       "min": 0,
+      "max": 3.9,
       "letter": "F",
       "gpa": 0,
       "rank": "Kém (không đạt)"
+    }
+  ],
+  "specialGrades": [
+    {
+      "letter": "M",
+      "creditCounted": true,
+      "desc": "Điểm học phần được miễn học và công nhận tín chỉ (không tính GPA)"
+    },
+    {
+      "letter": "H",
+      "creditCounted": false,
+      "desc": "Điểm chưa hoàn thiện do được phép hoãn thi, kiểm tra (không tính GPA)"
+    },
+    {
+      "letter": "X",
+      "creditCounted": false,
+      "desc": "Điểm chưa hoàn thiện do chưa đủ dữ liệu (không tính GPA)"
+    },
+    {
+      "letter": "R",
+      "creditCounted": false,
+      "desc": "Điểm học phần do sinh viên rút học phần (không tính GPA)"
     }
   ],
   "flat": [
