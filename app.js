@@ -487,6 +487,23 @@
       btn.textContent = "✓ Đã chép STK";
       setTimeout(() => (btn.textContent = prev), 1800);
     }));
+
+    // Light / Dark theme toggle
+    const themeBtn = $("#btnTheme");
+    const syncThemeBtn = () => {
+      if (!themeBtn) return;
+      const dark = document.documentElement.dataset.theme === "dark";
+      themeBtn.textContent = dark ? "☀️ Sáng" : "🌙 Tối";
+      themeBtn.setAttribute("aria-pressed", String(dark));
+    };
+    syncThemeBtn();
+    themeBtn?.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      if (next === "dark") document.documentElement.dataset.theme = "dark";
+      else delete document.documentElement.dataset.theme;
+      localStorage.setItem("sgu_theme", next);
+      syncThemeBtn();
+    });
   }
 
   bind();

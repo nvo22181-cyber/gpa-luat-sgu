@@ -7,14 +7,24 @@
   <meta name="description" content="Công cụ tính và dự đoán GPA, lập kế hoạch học cải thiện cho sinh viên ngành Luật, Trường Đại học Sài Gòn.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script>
+    (function () {
+      var t = localStorage.getItem("sgu_theme");
+      if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+      if (t === "dark") document.documentElement.dataset.theme = "dark";
+    })();
+  </script>
 </head>
 <body>
   <header class="hero">
     <div class="wrap">
       <div class="hero-top">
         <p class="eyebrow">Trường Đại học Sài Gòn · Ngành Luật · 7380101 · Chu kỳ 2024–2028</p>
-        <button type="button" class="donate-btn" id="btnOpenDonate">☕ Ủng hộ tác giả</button>
+        <div class="hero-actions">
+          <button type="button" class="pill-btn" id="btnTheme" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
+          <button type="button" class="pill-btn" id="btnOpenDonate">☕ Ủng hộ tác giả</button>
+        </div>
       </div>
       <h1>Tính &amp; dự đoán GPA, lập kế hoạch học cải thiện</h1>
       <p class="sub">Nhập điểm hệ 10 của từng học phần – hệ thống tự quy đổi điểm chữ, GPA hệ 4 theo thang điểm mới và gợi ý môn nên học cải thiện.</p>
@@ -34,24 +44,30 @@
     <!-- BẢNG ĐIỂM -->
     <section class="panel active" id="tab-grades">
       <div class="toolbar">
-        <div class="search-box">
-          <label for="searchCourse">Tìm học phần (mã HP hoặc tên môn)</label>
-          <div class="search-wrap">
-            <input type="search" id="searchCourse" placeholder="Vd: 843070, dân sự, tố tụng…" autocomplete="off">
-            <button type="button" class="btn" id="btnSearch">🔍 Tìm</button>
-            <button type="button" class="btn ghost" id="btnClearSearch" hidden>✕</button>
+        <div class="toolbar-main">
+          <div class="search-box">
+            <label for="searchCourse">Tìm học phần (mã HP hoặc tên môn)</label>
+            <div class="search-wrap">
+              <input type="search" id="searchCourse" placeholder="Vd: 843070, dân sự, tố tụng…" autocomplete="off">
+              <button type="button" class="btn" id="btnSearch">🔍 Tìm</button>
+              <button type="button" class="btn ghost" id="btnClearSearch" hidden>✕</button>
+            </div>
+          </div>
+          <label>Lọc học kỳ
+            <select id="filterSem">
+              <option value="">Tất cả</option>
+            </select>
+          </label>
+          <span class="spacer"></span>
+          <div class="toolbar-actions">
+            <button class="btn ghost" id="btnExport">⬇ Xuất</button>
+            <label class="btn ghost">⬆ Nhập<input type="file" id="fileImport" accept="application/json" hidden></label>
+            <button class="btn danger ghost" id="btnReset">Xóa hết</button>
           </div>
         </div>
-        <label>Lọc học kỳ
-          <select id="filterSem">
-            <option value="">Tất cả</option>
-          </select>
-        </label>
-        <label class="check"><input type="checkbox" id="includeF"> Tính môn F (chưa học lại) vào GPA hiện tại</label>
-        <span class="spacer"></span>
-        <button class="btn ghost" id="btnExport">⬇ Xuất dữ liệu</button>
-        <label class="btn ghost">⬆ Nhập dữ liệu<input type="file" id="fileImport" accept="application/json" hidden></label>
-        <button class="btn danger ghost" id="btnReset">Xóa toàn bộ</button>
+        <div class="toolbar-sub">
+          <label class="check"><input type="checkbox" id="includeF"> Tính môn F (chưa học lại) vào GPA hiện tại</label>
+        </div>
       </div>
       <div id="program"></div>
     </section>
@@ -166,7 +182,7 @@
     Dữ liệu điểm chỉ lưu trên trình duyệt của bạn. Công cụ tham khảo, không thay thế kết quả chính thức của nhà trường.
   </footer>
 
-  <script src="data/courses.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data/courses.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
