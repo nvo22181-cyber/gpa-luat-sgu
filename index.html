@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dự đoán GPA – Ngành Luật SGU (K2024–2028)</title>
-  <meta name="description" content="Công cụ tính và dự đoán GPA, lập kế hoạch học cải thiện cho sinh viên ngành Luật, Trường Đại học Sài Gòn.">
+  <title>GPA Luật SGU – Tính &amp; dự đoán điểm tích lũy (2024–2028)</title>
+  <meta name="description" content="Công cụ tính GPA, dự đoán xếp loại tốt nghiệp và lập kế hoạch học cải thiện cho sinh viên ngành Luật, Trường Đại học Sài Gòn.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script>
     (function () {
       var t = localStorage.getItem("sgu_theme");
@@ -17,91 +18,231 @@
   </script>
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <div class="hero-top">
-        <p class="eyebrow">Trường Đại học Sài Gòn · Ngành Luật · 7380101 · Chu kỳ 2024–2028</p>
-        <div class="hero-actions">
-          <button type="button" class="pill-btn" id="btnTheme" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
-          <button type="button" class="pill-btn" id="btnOpenDonate">☕ Ủng hộ tác giả</button>
-        </div>
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M3 14l2-7 2 7a2.5 2.5 0 0 1-4 0Z"/>
+            <path d="M17 14l2-7 2 7a2.5 2.5 0 0 1-4 0Z"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </span>
+        <span class="brand-name">GPA Luật SGU</span>
+        <span class="brand-meta">7380101 · 2024–2028</span>
       </div>
-      <h1>Tính &amp; dự đoán GPA, lập kế hoạch học cải thiện</h1>
-      <p class="sub">Nhập điểm hệ 10 của từng học phần – hệ thống tự quy đổi điểm chữ, GPA hệ 4 theo thang điểm mới và gợi ý môn nên học cải thiện.</p>
-      <div class="stats" id="stats"></div>
+
+      <div class="topbar-live" id="topbarLive" aria-live="polite">
+        <span class="live-item">GPA <strong id="liveGpa">—</strong></span>
+        <span class="live-sep" aria-hidden="true"></span>
+        <span class="live-item"><strong id="liveCredits">0</strong><span id="liveTotal">/125 TC</span></span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-subtle" id="btnOpenDonate">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+          <span>Ủng hộ</span>
+        </button>
+        <button type="button" class="btn-subtle" id="btnTheme" aria-label="Đổi giao diện sáng tối">
+          <svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span class="theme-label">Tối</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <nav class="tabs wrap" role="tablist">
-    <button class="tab active" data-tab="grades">📒 Bảng điểm</button>
-    <button class="tab" data-tab="predict">🎯 Dự đoán &amp; mục tiêu</button>
-    <button class="tab" data-tab="improve">📈 Học cải thiện</button>
-    <button class="tab" data-tab="exam">🧮 Điểm thi cần đạt</button>
-    <button class="tab" data-tab="scale">📐 Thang điểm</button>
-  </nav>
+  <section class="overview wrap" id="overviewSection">
+    <div class="page-head">
+      <div>
+        <h1>Theo dõi &amp; dự đoán GPA ngành Luật</h1>
+        <p class="page-sub">Trường Đại học Sài Gòn · Chương trình đào tạo 125 tín chỉ áp dụng thang điểm mới từ khóa 2025</p>
+      </div>
+    </div>
 
-  <main class="wrap">
+    <div class="standing-card" id="stats"></div>
+  </section>
+
+  <div class="tabs-shell">
+    <nav class="tabs wrap" role="tablist" aria-label="Chức năng chính">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="grades">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          <path d="M8 7h6"/><path d="M8 11h8"/>
+        </svg>
+        <span>Bảng điểm</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="predict">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="5"/>
+          <circle cx="12" cy="12" r="1.5"/>
+        </svg>
+        <span>Dự đoán &amp; mục tiêu</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="improve">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+          <polyline points="16 7 22 7 22 13"/>
+        </svg>
+        <span>Học cải thiện</span>
+        <span class="tab-count" id="tabImproveCount" hidden></span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="exam">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="16" height="20" x="4" y="2" rx="2"/>
+          <line x1="8" y1="6" x2="16" y2="6"/>
+          <line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/>
+          <line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/>
+          <line x1="8" y1="19" x2="16" y2="19"/>
+        </svg>
+        <span>Điểm thi cần đạt</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="scale">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"/>
+          <path d="M7 16h3"/><path d="M7 12h6"/><path d="M7 8h9"/>
+        </svg>
+        <span>Thang điểm</span>
+      </button>
+    </nav>
+  </div>
+
+  <main class="wrap main-content">
     <!-- BẢNG ĐIỂM -->
-    <section class="panel active" id="tab-grades">
+    <section class="panel active" id="tab-grades" role="tabpanel">
       <div class="toolbar">
         <div class="toolbar-main">
-          <div class="search-box">
-            <label for="searchCourse">Tìm học phần (mã HP hoặc tên môn)</label>
-            <div class="search-wrap">
-              <input type="search" id="searchCourse" placeholder="Vd: 843070, dân sự, tố tụng…" autocomplete="off">
-              <button type="button" class="btn" id="btnSearch">🔍 Tìm</button>
-              <button type="button" class="btn ghost" id="btnClearSearch" hidden>✕</button>
+          <div class="search-field">
+            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" id="searchCourse" placeholder="Tìm mã học phần hoặc tên môn" autocomplete="off" aria-label="Tìm học phần theo mã hoặc tên môn">
+            <kbd class="kbd-hint" id="searchKbd" aria-hidden="true">/</kbd>
+            <button type="button" class="icon-clear" id="btnClearSearch" hidden aria-label="Xóa từ khóa tìm kiếm">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="filter-group">
+            <select id="filterSem" aria-label="Lọc theo học kỳ">
+              <option value="">Tất cả học kỳ</option>
+            </select>
+
+            <div class="segmented" id="filterStatus" role="group" aria-label="Lọc theo trạng thái nhập điểm">
+              <button type="button" class="seg-btn active" data-status="all">Tất cả</button>
+              <button type="button" class="seg-btn" data-status="filled">Đã nhập</button>
+              <button type="button" class="seg-btn" data-status="empty">Chưa nhập</button>
             </div>
           </div>
-          <label>Lọc học kỳ
-            <select id="filterSem">
-              <option value="">Tất cả</option>
-            </select>
-          </label>
+
           <span class="spacer"></span>
+
           <div class="toolbar-actions">
-            <button class="btn ghost" id="btnExport">⬇ Xuất</button>
-            <label class="btn ghost">⬆ Nhập<input type="file" id="fileImport" accept="application/json" hidden></label>
-            <button class="btn danger ghost" id="btnReset">Xóa hết</button>
+            <button type="button" class="btn secondary" id="btnExport">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Xuất</span>
+            </button>
+            <label class="btn secondary file-btn">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Nhập</span>
+              <input type="file" id="fileImport" accept="application/json" hidden>
+            </label>
+            <button type="button" class="btn ghost-danger" id="btnReset">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+              <span>Xóa hết</span>
+            </button>
           </div>
         </div>
+
         <div class="toolbar-sub">
-          <label class="check"><input type="checkbox" id="includeF"> Tính môn F (chưa học lại) vào GPA hiện tại</label>
+          <label class="check">
+            <input type="checkbox" id="includeF">
+            <span>Tính môn F (chưa học lại) vào GPA hiện tại</span>
+          </label>
+          <div class="toolbar-sub-right">
+            <span class="hint-text">Nhập 0–10 hoặc M, H, X, R · Nhấn <kbd class="kbd-inline">Enter</kbd> để xuống dòng</span>
+            <button type="button" class="link-btn" id="btnToggleBlocks">Thu gọn tất cả</button>
+          </div>
         </div>
       </div>
+
       <div id="program"></div>
     </section>
 
-    <!-- DỰ ĐOÁN -->
-    <section class="panel" id="tab-predict">
-      <div class="card">
-        <h2>Mục tiêu GPA tốt nghiệp</h2>
-        <div class="row">
-          <label>GPA mục tiêu (hệ 4)
-            <input type="number" id="target" min="0" max="4" step="0.01">
-          </label>
-          <div class="quick" id="quickTargets"></div>
+    <!-- DỰ ĐOÁN & MỤC TIÊU -->
+    <section class="panel" id="tab-predict" role="tabpanel">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>Mục tiêu GPA tốt nghiệp</h2>
+            <p class="muted">Chọn mức xếp loại hoặc nhập điểm hệ 4 muốn đạt khi ra trường</p>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">GPA mục tiêu (hệ 4)</span>
+              <input type="number" id="target" min="0" max="4" step="0.01" class="mono-input">
+            </label>
+            <div class="quick" id="quickTargets" role="group" aria-label="Mốc xếp loại nhanh"></div>
+          </div>
+          <div id="predictResult"></div>
         </div>
-        <div id="predictResult"></div>
-      </div>
-      <div class="card">
-        <h2>Nếu các học phần còn lại đều đạt…</h2>
-        <p class="muted">Dự báo GPA tốt nghiệp khi toàn bộ tín chỉ còn lại (tính cả môn F phải học lại) đạt cùng một mức điểm.</p>
-        <div id="scenarioTable"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Kịch bản GPA tốt nghiệp</h2>
+            <p class="muted">Dự báo khi toàn bộ tín chỉ còn lại (gồm cả môn F cần học lại) đạt cùng một mức điểm</p>
+          </div>
+          <div id="scenarioTable"></div>
+        </div>
       </div>
     </section>
 
     <!-- HỌC CẢI THIỆN -->
-    <section class="panel" id="tab-improve">
+    <section class="panel" id="tab-improve" role="tabpanel">
       <div class="card">
-        <h2>Gợi ý học cải thiện</h2>
-        <p class="muted">Điểm học lại được giả định thay thế điểm cũ nếu cao hơn (lấy điểm cao nhất). Hãy kiểm tra lại quy chế học vụ hiện hành của trường.</p>
-        <div class="row">
-          <label>Điểm dự kiến khi học lại (hệ 10)
-            <input type="number" id="retakeDefault" min="0" max="10" step="0.1" value="8.5">
+        <div class="card-head">
+          <h2>Kế hoạch học cải thiện</h2>
+          <p class="muted">Giả định điểm học lại cao hơn sẽ thay thế điểm cũ. Hãy đối chiếu với quy chế học vụ hiện hành của nhà trường</p>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Điểm dự kiến khi học lại (hệ 10)</span>
+            <input type="number" id="retakeDefault" min="0" max="10" step="0.1" value="8.5" class="mono-input">
           </label>
-          <button class="btn" id="btnSuggest">✨ Gợi ý ít môn nhất để đạt mục tiêu</button>
-          <button class="btn ghost" id="btnClearRetake">Bỏ chọn tất cả</button>
+          <div class="field-actions">
+            <button type="button" class="btn primary" id="btnSuggest">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              <span>Gợi ý lộ trình ít môn nhất</span>
+            </button>
+            <button type="button" class="btn secondary" id="btnClearRetake">Bỏ chọn tất cả</button>
+          </div>
         </div>
         <div id="improveSummary"></div>
         <div id="improveTable"></div>
@@ -109,50 +250,107 @@
     </section>
 
     <!-- ĐIỂM THI CẦN ĐẠT -->
-    <section class="panel" id="tab-exam">
-      <div class="card narrow">
-        <h2>Cần bao nhiêu điểm thi cuối kỳ?</h2>
-        <p class="muted">Điểm học phần = Điểm quá trình × (1 − trọng số thi) + Điểm thi × trọng số thi. Trọng số thực tế xem trong đề cương từng học phần.</p>
-        <div class="grid2">
-          <label>Điểm quá trình (hệ 10)<input type="number" id="exProcess" min="0" max="10" step="0.1" value="7"></label>
-          <label>Trọng số thi cuối kỳ (%)<input type="number" id="exWeight" min="1" max="100" step="5" value="50"></label>
+    <section class="panel" id="tab-exam" role="tabpanel">
+      <div class="split-grid exam-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>Tính điểm thi cuối kỳ</h2>
+            <p class="muted">Kiểm tra mức điểm thi tối thiểu để đạt từng bậc điểm chữ</p>
+          </div>
+          <div class="formula-box">
+            <code>Điểm HP = Quá trình × (1 − w) + Thi × w</code>
+          </div>
+          <div class="stack-fields">
+            <label class="field">
+              <span class="field-label">Điểm quá trình (hệ 10)</span>
+              <input type="number" id="exProcess" min="0" max="10" step="0.1" value="7" class="mono-input">
+            </label>
+            <label class="field">
+              <span class="field-label">Trọng số thi cuối kỳ (%)</span>
+              <input type="number" id="exWeight" min="1" max="100" step="5" value="50" class="mono-input">
+            </label>
+            <div class="quick" id="quickWeights" role="group" aria-label="Trọng số phổ biến">
+              <button type="button" class="chip active" data-w="50">50%</button>
+              <button type="button" class="chip" data-w="60">60%</button>
+              <button type="button" class="chip" data-w="70">70%</button>
+            </div>
+          </div>
+          <p class="muted small note-top">Trọng số thực tế xem trong đề cương chi tiết từng học phần. Điểm học phần được làm tròn 1 chữ số thập phân trước khi quy đổi.</p>
         </div>
-        <div id="examResult"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Mức điểm thi tương ứng</h2>
+            <p class="muted">Điểm thi tối thiểu (hệ 10) cần đạt cho mỗi bậc điểm</p>
+          </div>
+          <div id="examResult"></div>
+        </div>
       </div>
     </section>
 
     <!-- THANG ĐIỂM -->
-    <section class="panel" id="tab-scale">
-      <div class="card narrow">
-        <h2>Thang điểm quy đổi (áp dụng từ khóa 2025)</h2>
-        <div id="scaleTable"></div>
-        <p class="muted small">Áp dụng theo Quyết định sửa đổi, bổ sung điểm a, d khoản 3 Điều 9 và khoản 2 Điều 10 (hiệu lực đối với các khóa tuyển sinh từ năm 2025 trở đi). Điểm học phần được làm tròn đến 1 chữ số thập phân trước khi quy đổi.</p>
-        <h3>Điểm chữ đặc biệt (không tính vào GPA)</h3>
-        <div id="specialScaleTable"></div>
-        <p class="muted small">Bạn có thể nhập trực tiếp <b>M</b>, <b>H</b>, <b>X</b> hoặc <b>R</b> vào ô điểm hệ 10 ở tab <b>Bảng điểm</b> (riêng <b>M</b> vẫn được cộng vào tín chỉ tích lũy).</p>
-        <h3>Xếp loại tốt nghiệp (theo GPA hệ 4)</h3>
-        <div id="classTable"></div>
+    <section class="panel" id="tab-scale" role="tabpanel">
+      <div class="split-grid scale-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>Thang điểm quy đổi (áp dụng từ khóa 2025)</h2>
+            <p class="muted">Quyết định sửa đổi, bổ sung điểm a, d khoản 3 Điều 9 và khoản 2 Điều 10</p>
+          </div>
+          <div id="scaleTable"></div>
+          <p class="muted small note-top">Điểm học phần được làm tròn đến 1 chữ số thập phân trước khi quy đổi sang điểm chữ và hệ 4.</p>
+        </div>
+
+        <div class="stack-cards">
+          <div class="card">
+            <div class="card-head">
+              <h2>Xếp loại tốt nghiệp</h2>
+              <p class="muted">Tính theo GPA tích lũy toàn khóa hệ 4</p>
+            </div>
+            <div id="classTable"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Điểm chữ đặc biệt</h2>
+              <p class="muted">Không tính vào GPA, có thể nhập trực tiếp vào ô điểm hệ 10</p>
+            </div>
+            <div id="specialScaleTable"></div>
+            <p class="muted small note-top">Riêng ký hiệu <strong>M</strong> (miễn học) vẫn được cộng vào tổng tín chỉ tích lũy.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <section class="wrap donate-section">
-    <div class="card donate-card">
-      <div class="donate-qr-wrap" id="btnZoomQr" title="Nhấn để phóng to mã QR">
+    <div class="donate-card">
+      <button type="button" class="donate-qr-wrap" id="btnZoomQr" title="Nhấn để phóng to mã QR" aria-label="Phóng to mã VietQR">
         <img src="assets/donate-qr.png" alt="Mã VietQR Sacombank - VÕ THANH NHÀN - 070152061690" loading="lazy">
-      </div>
+      </button>
       <div class="donate-info">
-        <span class="pill ok">☕ Ủng hộ duy trì trang web</span>
+        <span class="section-label">Ủng hộ duy trì trang web</span>
         <h2>Mời tác giả một ly cà phê</h2>
-        <p class="muted">Nếu công cụ giúp bạn tính GPA và lập kế hoạch học cải thiện thuận tiện hơn, bạn có thể quét mã VietQR bên cạnh hoặc chuyển khoản nhanh Napas 247:</p>
+        <p class="muted">Nếu công cụ hỗ trợ bạn tính GPA và lập kế hoạch học cải thiện thuận tiện hơn, bạn có thể quét mã VietQR hoặc chuyển khoản nhanh Napas 247.</p>
         <div class="bank-box">
-          <div><span class="k">Ngân hàng</span><b>Sacombank</b></div>
-          <div><span class="k">Chủ tài khoản</span><b>VÕ THANH NHÀN</b></div>
-          <div><span class="k">Số tài khoản</span><b class="acct-num">070152061690</b></div>
+          <div class="bank-cell"><span class="k">Ngân hàng</span><strong>Sacombank</strong></div>
+          <div class="bank-cell"><span class="k">Chủ tài khoản</span><strong>VÕ THANH NHÀN</strong></div>
+          <div class="bank-cell"><span class="k">Số tài khoản</span><strong class="acct-num">070152061690</strong></div>
         </div>
-        <div class="row" style="margin:12px 0 0">
-          <button type="button" class="btn" data-copy-acct="070152061690">📋 Sao chép STK</button>
-          <button type="button" class="btn ghost" id="btnOpenDonate2">🔍 Phóng to mã QR</button>
+        <div class="donate-actions">
+          <button type="button" class="btn primary" data-copy-acct="070152061690">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+            <span>Sao chép STK</span>
+          </button>
+          <button type="button" class="btn secondary" id="btnOpenDonate2">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+            <span>Phóng to mã QR</span>
+          </button>
         </div>
       </div>
     </div>
@@ -161,28 +359,46 @@
   <div class="modal" id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
     <div class="modal-backdrop" data-close-donate></div>
     <div class="modal-box">
-      <button type="button" class="modal-close" data-close-donate aria-label="Đóng">✕</button>
-      <h2 id="donateModalTitle">☕ Ủng hộ tác giả</h2>
-      <p class="muted small">Quét mã VietQR bằng app ngân hàng bất kỳ (Sacombank / Napas 247).</p>
-      <img class="modal-qr" src="assets/donate-qr.png" alt="Mã VietQR Sacombank - VÕ THANH NHÀN - 070152061690">
-      <div class="bank-box compact">
-        <div><span class="k">Ngân hàng</span><b>Sacombank</b></div>
-        <div><span class="k">Chủ TK</span><b>VÕ THANH NHÀN</b></div>
-        <div><span class="k">Số TK</span><b class="acct-num">070152061690</b></div>
+      <button type="button" class="modal-close" data-close-donate aria-label="Đóng hộp thoại">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+      <h2 id="donateModalTitle">Ủng hộ tác giả</h2>
+      <p class="muted small">Quét mã VietQR bằng ứng dụng ngân hàng bất kỳ (Sacombank / Napas 247)</p>
+      <div class="modal-qr-frame">
+        <img class="modal-qr" src="assets/donate-qr.png" alt="Mã VietQR Sacombank - VÕ THANH NHÀN - 070152061690">
       </div>
-      <div class="row" style="justify-content:center;margin:12px 0 0">
-        <button type="button" class="btn" data-copy-acct="070152061690">📋 Sao chép STK</button>
-        <a class="btn ghost" href="assets/donate-qr.png" download="VietQR-VoThanhNhan-Sacombank.png">⬇ Tải ảnh QR</a>
+      <div class="bank-box compact">
+        <div class="bank-cell"><span class="k">Ngân hàng</span><strong>Sacombank</strong></div>
+        <div class="bank-cell"><span class="k">Chủ tài khoản</span><strong>VÕ THANH NHÀN</strong></div>
+        <div class="bank-cell"><span class="k">Số tài khoản</span><strong class="acct-num">070152061690</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" data-copy-acct="070152061690">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          <span>Sao chép STK</span>
+        </button>
+        <a class="btn secondary" href="assets/donate-qr.png" download="VietQR-VoThanhNhan-Sacombank.png">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Tải ảnh QR</span>
+        </a>
       </div>
     </div>
   </div>
 
   <footer class="wrap foot">
-    Dữ liệu học phần: Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028 (<a href="https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028" target="_blank" rel="noopener">daotao.sgu.edu.vn</a>).
-    Dữ liệu điểm chỉ lưu trên trình duyệt của bạn. Công cụ tham khảo, không thay thế kết quả chính thức của nhà trường.
+    <p>Dữ liệu học phần: Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028 (<a href="https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028" target="_blank" rel="noopener">daotao.sgu.edu.vn</a>).</p>
+    <p>Dữ liệu điểm chỉ lưu cục bộ trên trình duyệt của bạn. Công cụ mang tính tham khảo, không thay thế bảng điểm chính thức của nhà trường.</p>
   </footer>
 
-  <script src="data/courses.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data/courses.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
