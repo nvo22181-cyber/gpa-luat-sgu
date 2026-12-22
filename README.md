@@ -1,6 +1,6 @@
-# Dự đoán GPA – Ngành Luật, Trường Đại học Sài Gòn (chu kỳ 2024–2028)
+# Dự đoán GPA – Trường Đại học Sài Gòn (chu kỳ 2024–2028)
 
-Web tĩnh (HTML/CSS/JS thuần), không cần backend. Dữ liệu điểm lưu trong `localStorage` của trình duyệt.
+Web tĩnh (HTML/CSS/JS thuần), hỗ trợ nhiều ngành đào tạo (hiện có **Luật `7380101`** và **Công nghệ thông tin `7480201`**). Dữ liệu điểm của từng ngành lưu riêng trong `localStorage` của trình duyệt.
 
 ## Tính năng
 - **Bảng điểm**: 73 học phần theo Bảng 11 – Kế hoạch giảng dạy (trang 36–41 của bản mô tả CTĐT), nhập điểm hệ 10 → tự quy đổi điểm chữ / hệ 4; chọn học phần tự chọn; chọn Khóa luận hoặc học phần thay thế.
@@ -12,11 +12,12 @@ Web tĩnh (HTML/CSS/JS thuần), không cần backend. Dữ liệu điểm lưu 
 ## Dữ liệu
 | Tệp | Nội dung |
 |---|---|
-| `data/courses.js` | Nguồn dữ liệu chính (web dùng trực tiếp) + thang điểm |
-| `data/courses.json` | Bản JSON đầy đủ (cấu trúc khối/nhóm + danh sách phẳng) |
-| `data/courses.csv` | Bản phẳng mở bằng Excel |
+| `data/scale.js` | Thang điểm quy đổi dùng chung (áp dụng từ khóa 2025) & registry `window.PROGRAMS` |
+| `data/luat.js` | Chương trình đào tạo ngành Luật (`7380101`, 125 TC) |
+| `data/cntt.js` | Chương trình đào tạo ngành Công nghệ thông tin (`7480201`, 155 TC, cập nhật QĐ 1927/QĐ-ĐHSG) |
 
-Sau khi sửa `data/courses.js`, chạy `node tools/export-data.js` để cập nhật JSON/CSV.
+Để thêm ngành mới: tạo `data/<id>.js` đăng ký `window.PROGRAMS.<id>` và nhúng `<script src="data/<id>.js">` trong `index.html`.
+Chạy `node tools/export-data.js` để xuất JSON/CSV cho tất cả các ngành.
 
 Tổng 125 TC tính GPA = Đại cương 22 + Cơ sở ngành 21 (17 bắt buộc + 4 tự chọn) + Ngành 82 (66 bắt buộc + 6 tốt nghiệp + 10 tự chọn). GDQP-AN (11 TC) và GDTC (1 + 2 TC tự chọn) không tính GPA.
 

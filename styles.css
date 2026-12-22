@@ -322,6 +322,20 @@ th.num {
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
+.major-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+}
+.major-menu label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.major-menu select {
+  width: 100%;
+  font-weight: 500;
+}
 
 .page-head h1 {
   margin: 0 0 4px;

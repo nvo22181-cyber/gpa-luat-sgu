@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GPA Luật SGU – Tính &amp; dự đoán điểm tích lũy (2024–2028)</title>
-  <meta name="description" content="Công cụ tính GPA, dự đoán xếp loại tốt nghiệp và lập kế hoạch học cải thiện cho sinh viên ngành Luật, Trường Đại học Sài Gòn.">
+  <title>GPA SGU – Tính &amp; dự đoán điểm tích lũy (2024–2028)</title>
+  <meta name="description" content="Công cụ tính GPA, dự đoán xếp loại tốt nghiệp và lập kế hoạch học cải thiện cho sinh viên Trường Đại học Sài Gòn.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=10">
   <script>
     (function () {
       var t = localStorage.getItem("sgu_theme");
@@ -30,8 +30,8 @@
             <path d="M8 21h8"/>
           </svg>
         </span>
-        <span class="brand-name" id="brandName">GPA Luật SGU</span>
-        <span class="brand-meta" id="brandMeta">7380101 · 2024–2028</span>
+        <span class="brand-name" id="brandName">GPA SGU</span>
+        <span class="brand-meta" id="brandMeta">2024–2028</span>
       </div>
 
       <div class="topbar-live" id="topbarLive" aria-live="polite">
@@ -68,12 +68,12 @@
   <section class="overview wrap" id="overviewSection">
     <div class="page-head">
       <div>
-        <h1 id="pageTitle">Theo dõi &amp; dự đoán GPA ngành Luật</h1>
-        <p class="page-sub" id="pageSub">Trường Đại học Sài Gòn · Chương trình đào tạo 125 tín chỉ áp dụng thang điểm mới từ khóa 2025</p>
+        <h1 id="pageTitle">Theo dõi &amp; dự đoán GPA SGU</h1>
+        <p class="page-sub" id="pageSub">Trường Đại học Sài Gòn · Chương trình đào tạo chu kỳ 2024–2028 áp dụng thang điểm mới từ khóa 2025</p>
       </div>
-      <div class="seg" id="majorSwitch" role="group" aria-label="Chọn ngành đào tạo">
-        <button type="button" class="seg-btn active" data-major="luat" aria-pressed="true">Luật (7380101)</button>
-        <button type="button" class="seg-btn" data-major="cntt" aria-pressed="false">Công nghệ thông tin (7480201)</button>
+      <div class="major-menu">
+        <label for="majorSelect">Ngành đào tạo</label>
+        <select id="majorSelect" aria-label="Chọn ngành đào tạo"></select>
       </div>
     </div>
 
@@ -402,8 +402,9 @@
     <p>Dữ liệu điểm chỉ lưu cục bộ trên trình duyệt của bạn. Công cụ mang tính tham khảo, không thay thế bảng điểm chính thức của nhà trường.</p>
   </footer>
 
-  <script src="data/courses.js?v=8"></script>
-  <script src="data/cntt.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data/scale.js?v=10"></script>
+  <script src="data/luat.js?v=10"></script>
+  <script src="data/cntt.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

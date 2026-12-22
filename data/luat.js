@@ -14,13 +14,19 @@
  *              (chọn 1 trong các phương án, ví dụ Khóa luận hoặc học phần thay thế)
  *   gpa      – có tính vào GPA tích lũy hay không (GDTC & GDQP-AN không tính)
  */
-window.PROGRAM = {
+window.PROGRAMS = window.PROGRAMS || {};
+window.PROGRAMS.luat = {
+  id: "luat",
   university: "Trường Đại học Sài Gòn",
   major: "Luật",
+  shortName: "Luật",
   majorCode: "7380101",
   cohort: "2024–2028",
   totalCredits: 125,
+  storeKey: "gpa-luat-sgu-2428",
+  exportFile: "diem-sgu-luat.json",
   source: "https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028",
+  footerSource: "Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028",
   blocks: [
     {
       id: "GDDC",
@@ -173,25 +179,3 @@ window.PROGRAM = {
     }
   ]
 };
-
-/*
- * Thang điểm quy đổi theo Quyết định sửa đổi, bổ sung điểm a, d khoản 3 Điều 9
- * và khoản 2 Điều 10 (áp dụng đối với các khóa tuyển sinh từ năm 2025 trở đi).
- */
-window.GRADE_SCALE = [
-  { min: 8.5, max: 10.0, letter: "A",  gpa: 4.0, rank: "Giỏi" },
-  { min: 7.8, max: 8.4,  letter: "B+", gpa: 3.5, rank: "Khá giỏi" },
-  { min: 7.0, max: 7.7,  letter: "B",  gpa: 3.0, rank: "Khá" },
-  { min: 6.3, max: 6.9,  letter: "C+", gpa: 2.5, rank: "Trung bình khá" },
-  { min: 5.5, max: 6.2,  letter: "C",  gpa: 2.0, rank: "Trung bình" },
-  { min: 4.8, max: 5.4,  letter: "D+", gpa: 1.5, rank: "Trung bình yếu" },
-  { min: 4.0, max: 4.7,  letter: "D",  gpa: 1.0, rank: "Yếu" },
-  { min: 0.0, max: 3.9,  letter: "F",  gpa: 0.0, rank: "Kém (không đạt)" }
-];
-
-window.SPECIAL_GRADES = [
-  { letter: "M", creditCounted: true,  desc: "Điểm học phần được miễn học và công nhận tín chỉ (không tính GPA)" },
-  { letter: "H", creditCounted: false, desc: "Điểm chưa hoàn thiện do được phép hoãn thi, kiểm tra (không tính GPA)" },
-  { letter: "X", creditCounted: false, desc: "Điểm chưa hoàn thiện do chưa đủ dữ liệu (không tính GPA)" },
-  { letter: "R", creditCounted: false, desc: "Điểm học phần do sinh viên rút học phần (không tính GPA)" }
-];

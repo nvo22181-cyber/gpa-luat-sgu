@@ -3,26 +3,17 @@
  * Cập nhật Khối kiến thức chuyên ngành theo Quyết định số 1927/QĐ-ĐHSG ngày 02/07/2026
  * (không thực hiện phân chuyên ngành; áp dụng cho khóa tuyển sinh năm 2024 và năm 2025).
  */
-(function () {
-  const luat = window.PROGRAM;
-  if (luat) {
-    luat.id = "luat";
-    luat.shortName = "Luật";
-    luat.storeKey = "gpa-luat-sgu-2428";
-    luat.exportFile = "diem-luat-sgu.json";
-    luat.footerSource = "Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028";
-  }
-
-  const cntt = {
-    id: "cntt",
-    university: "Trường Đại học Sài Gòn",
-    major: "Công nghệ thông tin",
-    shortName: "CNTT",
-    majorCode: "7480201",
-    cohort: "2024–2028",
-    totalCredits: 155,
-    storeKey: "gpa-cntt-sgu-2428",
-    exportFile: "diem-cntt-sgu.json",
+window.PROGRAMS = window.PROGRAMS || {};
+window.PROGRAMS.cntt = {
+  id: "cntt",
+  university: "Trường Đại học Sài Gòn",
+  major: "Công nghệ thông tin",
+  shortName: "CNTT",
+  majorCode: "7480201",
+  cohort: "2024–2028",
+  totalCredits: 155,
+  storeKey: "gpa-cntt-sgu-2428",
+  exportFile: "diem-sgu-cntt.json",
     source: "https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028",
     footerSource: "Kế hoạch dạy học ngành Công nghệ thông tin (CTĐT 2024–2028) & QĐ 1927/QĐ-ĐHSG ngày 02/07/2026 (bỏ phân chuyên ngành, áp dụng K2024–2025)",
     blocks: [
@@ -208,8 +199,5 @@
           }
         ]
       }
-    ]
-  };
-
-  window.PROGRAMS = { luat, cntt };
-})();
+  ]
+};

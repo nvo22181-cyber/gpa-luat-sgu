@@ -1,11 +1,12 @@
 (() => {
   "use strict";
 
-  const PROGRAMS = window.PROGRAMS || { luat: window.PROGRAM };
+  const PROGRAMS = window.PROGRAMS || {};
   const SCALE = window.GRADE_SCALE;
   const SPECIAL = window.SPECIAL_GRADES || [];
   const SPECIAL_MAP = Object.fromEntries(SPECIAL.map((s) => [s.letter, s]));
   const MAJOR_KEY = "sgu_major";
+  const DEFAULT_MAJOR = Object.keys(PROGRAMS)[0];
   const GRAD_CLASSES = [
     { min: 3.6, name: "Xuất sắc" },
     { min: 3.2, name: "Giỏi" },
@@ -17,20 +18,21 @@
   // ---------- State ----------
   const defaults = { scores: {}, retake: {}, retakeOn: {}, picked: {}, tn: "KLTN", includeF: false, target: 3.2 };
   const urlMajor = new URLSearchParams(location.search).get("major");
-  let currentMajor = (urlMajor && PROGRAMS[urlMajor]) ? urlMajor : (PROGRAMS[localStorage.getItem(MAJOR_KEY)] ? localStorage.getItem(MAJOR_KEY) : "luat");
-  let P = PROGRAMS[currentMajor];
-  let STORE_KEY = P.storeKey || `gpa-${currentMajor}-sgu-2428`;
+  const savedMajor = localStorage.getItem(MAJOR_KEY);
+  let majorId = (urlMajor && PROGRAMS[urlMajor]) ? urlMajor : (PROGRAMS[savedMajor] ? savedMajor : DEFAULT_MAJOR);
+  let program = PROGRAMS[majorId];
+  let storeKey = program.storeKey || `gpa-sgu-${majorId}-2428`;
   let state = load();
   let statusFilter = "all"; // "all" | "filled" | "empty"
   let collapsedBlocks = {};
 
   function load() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+      const raw = JSON.parse(localStorage.getItem(storeKey));
       return Object.assign(structuredClone(defaults), raw || {});
     } catch { return structuredClone(defaults); }
   }
-  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  function save() { localStorage.setItem(storeKey, JSON.stringify(state)); }
 
   // ---------- Helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -59,24 +61,21 @@
   let groups = [];
   let courseIndex = {};
   function rebuildProgramIndex() {
-    groups = P.blocks.flatMap((b) => b.groups.map((g) => ({ ...g, block: b })));
+    groups = program.blocks.flatMap((b) => b.groups.map((g) => ({ ...g, block: b })));
     courseIndex = {};
     groups.forEach((g) => groupCourses(g, true).forEach((c) => (courseIndex[c.code] = { ...c, group: g })));
   }
   rebuildProgramIndex();
 
   function syncMajorUI() {
-    document.title = `GPA ${P.shortName || P.major} SGU – Tính & dự đoán điểm tích lũy (${P.cohort})`;
-    const brandName = $("#brandName"); if (brandName) brandName.textContent = `GPA ${P.shortName || P.major} SGU`;
-    const brandMeta = $("#brandMeta"); if (brandMeta) brandMeta.textContent = `${P.majorCode} · ${P.cohort}`;
-    const pageTitle = $("#pageTitle"); if (pageTitle) pageTitle.textContent = `Theo dõi & dự đoán GPA ngành ${P.major}`;
-    const pageSub = $("#pageSub"); if (pageSub) pageSub.textContent = `${P.university} · Chương trình đào tạo ${P.totalCredits} tín chỉ áp dụng thang điểm mới từ khóa 2025`;
-    const footSrc = $("#footerSource"); if (footSrc && P.footerSource) footSrc.textContent = P.footerSource;
-    $$("#majorSwitch .seg-btn").forEach((b) => {
-      const active = b.dataset.major === currentMajor;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-pressed", String(active));
-    });
+    document.title = `GPA SGU · ${program.shortName || program.major} – Tính & dự đoán điểm tích lũy (${program.cohort})`;
+    const brandName = $("#brandName"); if (brandName) brandName.textContent = `GPA SGU · ${program.shortName || program.major}`;
+    const brandMeta = $("#brandMeta"); if (brandMeta) brandMeta.textContent = `${program.majorCode} · ${program.cohort}`;
+    const pageTitle = $("#pageTitle"); if (pageTitle) pageTitle.textContent = `Theo dõi & dự đoán GPA ngành ${program.major}`;
+    const pageSub = $("#pageSub"); if (pageSub) pageSub.textContent = `${program.university} · Chương trình đào tạo ${program.totalCredits} tín chỉ áp dụng thang điểm mới từ khóa 2025`;
+    const footSrc = $("#footerSource"); if (footSrc && program.footerSource) footSrc.textContent = program.footerSource;
+    const majorSel = $("#majorSelect");
+    if (majorSel) majorSel.value = majorId;
     const semEl = $("#filterSem");
     if (semEl) {
       const sems = [...new Set(Object.values(courseIndex).map((c) => c.semester))].sort((a, b) => a - b);
@@ -85,11 +84,14 @@
   }
 
   function setMajor(id) {
-    if (!PROGRAMS[id] || id === currentMajor) return;
-    currentMajor = id;
+    if (!PROGRAMS[id] || id === majorId) return;
+    majorId = id;
     localStorage.setItem(MAJOR_KEY, id);
-    P = PROGRAMS[id];
-    STORE_KEY = P.storeKey || `gpa-${id}-sgu-2428`;
+    const url = new URL(location.href);
+    url.searchParams.set("major", id);
+    history.replaceState(null, "", url);
+    program = PROGRAMS[id];
+    storeKey = program.storeKey || `gpa-sgu-${id}-2428`;
     state = load();
     collapsedBlocks = {};
     rebuildProgramIndex();
@@ -127,7 +129,7 @@
     const perBlock = {};
     const dist = { A: 0, B: 0, C: 0, D: 0, F: 0 };
 
-    for (const b of P.blocks) perBlock[b.id] = { earned: 0, target: b.credits };
+    for (const b of program.blocks) perBlock[b.id] = { earned: 0, target: b.credits };
 
     for (const g of groups) {
       let gPassed = 0;
@@ -279,7 +281,7 @@
     let html = "";
     let matchCount = 0;
 
-    for (const b of P.blocks) {
+    for (const b of program.blocks) {
       let blockBody = "";
       for (const g of b.groups) {
         const list = groupCourses(g).filter((c) => {
@@ -388,7 +390,7 @@
       }
     }
     const r = compute();
-    for (const b of P.blocks) {
+    for (const b of program.blocks) {
       const bp = $(`[data-bprog="${b.id}"]`);
       if (bp && r.perBlock[b.id]) {
         bp.innerHTML = `<strong>${r.perBlock[b.id].earned}</strong> / ${b.credits} TC`;
@@ -413,7 +415,7 @@
   function syncToggleBlocksBtn() {
     const btn = $("#btnToggleBlocks");
     if (!btn) return;
-    const allCollapsed = P.blocks.every((b) => collapsedBlocks[b.id]);
+    const allCollapsed = program.blocks.every((b) => collapsedBlocks[b.id]);
     btn.textContent = allCollapsed ? "Mở rộng tất cả" : "Thu gọn tất cả";
   }
 
@@ -686,11 +688,14 @@
       obs.observe(overview);
     }
 
-    // Major switcher
-    $("#majorSwitch")?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-major]");
-      if (btn) setMajor(btn.dataset.major);
-    });
+    // Major dropdown menu (auto-populated from window.PROGRAMS)
+    const majorSel = $("#majorSelect");
+    if (majorSel) {
+      majorSel.innerHTML = Object.entries(PROGRAMS)
+        .map(([id, p]) => `<option value="${esc(id)}">${esc(p.major)} (${esc(p.majorCode)})</option>`)
+        .join("");
+      majorSel.addEventListener("change", (e) => setMajor(e.target.value));
+    }
 
     // Semester filter
     syncMajorUI();
@@ -729,8 +734,8 @@
 
     // Collapse / expand all blocks
     $("#btnToggleBlocks")?.addEventListener("click", () => {
-      const allCollapsed = P.blocks.every((b) => collapsedBlocks[b.id]);
-      P.blocks.forEach((b) => (collapsedBlocks[b.id] = !allCollapsed));
+      const allCollapsed = program.blocks.every((b) => collapsedBlocks[b.id]);
+      program.blocks.forEach((b) => (collapsedBlocks[b.id] = !allCollapsed));
       $$(".block").forEach((el) => {
         const id = el.dataset.block;
         const c = !!collapsedBlocks[id];
@@ -860,7 +865,7 @@
     // Export / Import / Reset
     $("#btnExport").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: P.exportFile || `diem-${currentMajor}-sgu.json` });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: program.exportFile || `diem-sgu-${majorId}.json` });
       a.click(); URL.revokeObjectURL(a.href);
     });
     $("#fileImport").addEventListener("change", async (e) => {
