@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script>
     (function () {
       var t = localStorage.getItem("sgu_theme");
@@ -144,9 +144,11 @@
           </div>
 
           <div class="filter-group">
-            <select id="filterSem" aria-label="Lọc theo học kỳ">
-              <option value="">Tất cả học kỳ</option>
-            </select>
+            <div class="sheet-group">
+              <select id="sheetSelect" aria-label="Chọn bảng điểm"></select>
+              <button type="button" class="btn secondary" id="btnNewSheet">+ Bảng mới</button>
+              <button type="button" class="btn ghost-danger" id="btnDeleteSheet" hidden>Xóa bảng</button>
+            </div>
 
             <div class="segmented" id="filterStatus" role="group" aria-label="Lọc theo trạng thái nhập điểm">
               <button type="button" class="seg-btn active" data-status="all">Tất cả</button>
@@ -397,14 +399,41 @@
     </div>
   </div>
 
+  <div class="modal" id="sheetModal" hidden role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+    <div class="modal-backdrop" data-close-sheet></div>
+    <div class="modal-box sheet-modal-box">
+      <button type="button" class="modal-close" data-close-sheet aria-label="Đóng hộp thoại">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+      <h2 id="sheetModalTitle">Tạo bảng điểm nháp</h2>
+      <p class="muted small">Tạo kịch bản riêng để thử nhập điểm dự kiến mà không ảnh hưởng bảng điểm chính.</p>
+      <form id="sheetForm" class="sheet-form">
+        <label class="field">
+          <span>Tên bảng điểm</span>
+          <input type="text" id="newSheetName" maxlength="60" placeholder="Vd: Kịch bản HK tới, Dự kiến A..." required>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="newSheetClone" checked>
+          <span>Sao chép điểm từ bảng hiện tại</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" data-close-sheet>Hủy</button>
+          <button type="submit" class="btn primary">Tạo bảng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer class="wrap foot">
     <p>Dữ liệu học phần: <span id="footerSource">Bảng 11 – Kế hoạch giảng dạy ngành Luật, Mô tả CTĐT chu kỳ 2024–2028</span> (<a href="https://daotao.sgu.edu.vn/index.php/van-ban/chuong-trinh-dao-tao/chuong-trinh-dao-tao-chu-ky-2024-2028" target="_blank" rel="noopener">daotao.sgu.edu.vn</a>).</p>
     <p>Dữ liệu điểm chỉ lưu cục bộ trên trình duyệt của bạn. Công cụ mang tính tham khảo, không thay thế bảng điểm chính thức của nhà trường.</p>
   </footer>
 
-  <script src="data/scale.js?v=10"></script>
-  <script src="data/luat.js?v=10"></script>
-  <script src="data/cntt.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data/scale.js?v=11"></script>
+  <script src="data/luat.js?v=11"></script>
+  <script src="data/cntt.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

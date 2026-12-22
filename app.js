@@ -22,17 +22,85 @@
   let majorId = (urlMajor && PROGRAMS[urlMajor]) ? urlMajor : (PROGRAMS[savedMajor] ? savedMajor : DEFAULT_MAJOR);
   let program = PROGRAMS[majorId];
   let storeKey = program.storeKey || `gpa-sgu-${majorId}-2428`;
-  let state = load();
+  let sheets = loadSheets();
+  let state = activeSheet().data;
   let statusFilter = "all"; // "all" | "filled" | "empty"
   let collapsedBlocks = {};
 
-  function load() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(storeKey));
-      return Object.assign(structuredClone(defaults), raw || {});
-    } catch { return structuredClone(defaults); }
+  function normalizeState(raw) {
+    return Object.assign(structuredClone(defaults), raw || {});
   }
-  function save() { localStorage.setItem(storeKey, JSON.stringify(state)); }
+  function sheetsKey() { return `${storeKey}:sheets`; }
+  function loadSheets() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(sheetsKey()));
+      if (saved && Array.isArray(saved.items) && saved.items.length) {
+        saved.items.forEach((s) => (s.data = normalizeState(s.data)));
+        if (!saved.items.some((s) => s.id === saved.activeId)) saved.activeId = saved.items[0].id;
+        return saved;
+      }
+    } catch {}
+    let legacy = null;
+    try { legacy = JSON.parse(localStorage.getItem(storeKey)); } catch {}
+    return { activeId: "main", items: [{ id: "main", name: "Bảng điểm chính", data: normalizeState(legacy) }] };
+  }
+  function activeSheet() {
+    return sheets.items.find((s) => s.id === sheets.activeId) || sheets.items[0];
+  }
+  function save() {
+    activeSheet().data = state;
+    localStorage.setItem(sheetsKey(), JSON.stringify(sheets));
+  }
+  function syncSheetUI() {
+    const sel = $("#sheetSelect");
+    if (sel) {
+      sel.innerHTML = sheets.items.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+      sel.value = sheets.activeId;
+    }
+    const delBtn = $("#btnDeleteSheet");
+    if (delBtn) delBtn.hidden = sheets.items.length <= 1;
+  }
+  function switchSheet(id) {
+    if (!sheets.items.some((s) => s.id === id) || id === sheets.activeId) return;
+    sheets.activeId = id;
+    state = activeSheet().data;
+    save();
+    const inc = $("#includeF"); if (inc) inc.checked = state.includeF;
+    const tgt = $("#target"); if (tgt) tgt.value = state.target;
+    syncSheetUI();
+    renderProgram();
+    renderPredict();
+    renderImprove();
+  }
+  function createSheet(name, cloneCurrent) {
+    const id = "s" + Date.now().toString(36);
+    const data = cloneCurrent ? structuredClone(state) : structuredClone(defaults);
+    sheets.items.push({ id, name: name.trim(), data });
+    sheets.activeId = id;
+    state = data;
+    save();
+    const inc = $("#includeF"); if (inc) inc.checked = state.includeF;
+    const tgt = $("#target"); if (tgt) tgt.value = state.target;
+    syncSheetUI();
+    renderProgram();
+    renderPredict();
+    renderImprove();
+  }
+  function deleteActiveSheet() {
+    if (sheets.items.length <= 1) return;
+    const cur = activeSheet();
+    if (!confirm(`Xóa bảng điểm "${cur.name}"?`)) return;
+    sheets.items = sheets.items.filter((s) => s.id !== cur.id);
+    sheets.activeId = sheets.items[0].id;
+    state = activeSheet().data;
+    save();
+    const inc = $("#includeF"); if (inc) inc.checked = state.includeF;
+    const tgt = $("#target"); if (tgt) tgt.value = state.target;
+    syncSheetUI();
+    renderProgram();
+    renderPredict();
+    renderImprove();
+  }
 
   // ---------- Helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -76,11 +144,7 @@
     const footSrc = $("#footerSource"); if (footSrc && program.footerSource) footSrc.textContent = program.footerSource;
     const majorSel = $("#majorSelect");
     if (majorSel) majorSel.value = majorId;
-    const semEl = $("#filterSem");
-    if (semEl) {
-      const sems = [...new Set(Object.values(courseIndex).map((c) => c.semester))].sort((a, b) => a - b);
-      semEl.innerHTML = `<option value="">Tất cả học kỳ</option>` + sems.map((s) => `<option value="${s}">Học kỳ ${s}</option>`).join("");
-    }
+    syncSheetUI();
   }
 
   function setMajor(id) {
@@ -92,7 +156,8 @@
     history.replaceState(null, "", url);
     program = PROGRAMS[id];
     storeKey = program.storeKey || `gpa-sgu-${id}-2428`;
-    state = load();
+    sheets = loadSheets();
+    state = activeSheet().data;
     collapsedBlocks = {};
     rebuildProgramIndex();
     const inc = $("#includeF"); if (inc) inc.checked = state.includeF;
@@ -275,7 +340,6 @@
 
   // ---------- Program (bảng điểm) ----------
   function renderProgram() {
-    const sem = $("#filterSem").value;
     const rawQ = ($("#searchCourse")?.value || "").trim();
     const q = norm(rawQ);
     let html = "";
@@ -285,14 +349,13 @@
       let blockBody = "";
       for (const g of b.groups) {
         const list = groupCourses(g).filter((c) => {
-          if (sem && String(c.semester) !== sem) return false;
           if (q && !norm(c.code).includes(q) && !norm(c.name).includes(q)) return false;
           const hasScore = parseEntry(state.scores[c.code]) != null;
           if (statusFilter === "filled" && !hasScore) return false;
           if (statusFilter === "empty" && hasScore) return false;
           return true;
         });
-        if ((q || statusFilter !== "all" || sem) && !list.length) continue;
+        if ((q || statusFilter !== "all") && !list.length) continue;
         matchCount += list.length;
 
         let groupHtml = `<div class="group-section"><div class="group-head"><h3>${esc(g.name)}</h3><span class="group-meta" data-gpill="${g.id}"></span></div>`;
@@ -313,7 +376,6 @@
             <th class="col-code">Mã HP</th>
             <th>Tên học phần</th>
             <th class="num">TC</th>
-            <th class="num hide-sm">HK</th>
             <th class="hide-sm">Học trước</th>
             <th class="center">Điểm</th>
             <th class="center">Chữ</th>
@@ -327,9 +389,8 @@
           groupHtml += `<tr data-row="${c.code}">
             ${g.type === "elective" ? `<td class="center sel"><input type="checkbox" data-pick="${c.code}" ${state.picked[c.code] ? "checked" : ""} aria-label="Chọn học phần ${esc(c.name)}"></td>` : ""}
             <td class="code col-code">${c.code}</td>
-            <td class="course-name">${esc(c.name)}${g.gpa ? "" : '<span class="nogpa">(không tính GPA)</span>'}<span class="code-sub">${c.code} · HK ${c.semester}</span></td>
+            <td class="course-name">${esc(c.name)}${g.gpa ? "" : '<span class="nogpa">(không tính GPA)</span>'}<span class="code-sub">${c.code}</span></td>
             <td class="num">${c.credits}</td>
-            <td class="num hide-sm">${c.semester}</td>
             <td class="prereq hide-sm">${pre}</td>
             <td class="center"><input class="score-in ${val !== "" ? "has-value" : ""}" type="text" inputmode="decimal" data-score="${c.code}" value="${esc(val)}" placeholder="–" aria-label="Điểm hệ 10 môn ${esc(c.name)}" title="Nhập điểm 0–10 hoặc M, H, X, R"></td>
             <td class="center" data-letter="${c.code}"></td>
@@ -339,8 +400,8 @@
         groupHtml += `</tbody></table></div></div>`;
         blockBody += groupHtml;
       }
-      if ((q || statusFilter !== "all" || sem) && !blockBody) continue;
-      const isCollapsed = !q && !sem && statusFilter === "all" && !!collapsedBlocks[b.id];
+      if ((q || statusFilter !== "all") && !blockBody) continue;
+      const isCollapsed = !q && statusFilter === "all" && !!collapsedBlocks[b.id];
       html += `<div class="block ${isCollapsed ? "collapsed" : ""}" data-block="${b.id}">
         <button type="button" class="block-head" data-toggle-block="${b.id}" aria-expanded="${!isCollapsed}">
           <span class="block-head-left">
@@ -697,9 +758,27 @@
       majorSel.addEventListener("change", (e) => setMajor(e.target.value));
     }
 
-    // Semester filter
+    // Draft sheets
     syncMajorUI();
-    $("#filterSem").addEventListener("change", renderProgram);
+    $("#sheetSelect")?.addEventListener("change", (e) => switchSheet(e.target.value));
+    $("#btnDeleteSheet")?.addEventListener("click", deleteActiveSheet);
+    const sheetModal = $("#sheetModal");
+    const openSheetModal = () => {
+      if (!sheetModal) return;
+      sheetModal.hidden = false;
+      const inp = $("#newSheetName");
+      if (inp) { inp.value = ""; inp.focus(); }
+    };
+    const closeSheetModal = () => { if (sheetModal) sheetModal.hidden = true; };
+    $("#btnNewSheet")?.addEventListener("click", openSheetModal);
+    $$("[data-close-sheet]").forEach((el) => el.addEventListener("click", closeSheetModal));
+    $("#sheetForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = ($("#newSheetName")?.value || "").trim();
+      if (!name) return;
+      createSheet(name, !!$("#newSheetClone")?.checked);
+      closeSheetModal();
+    });
 
     // Status segmented filter
     $("#filterStatus")?.addEventListener("click", (e) => {
@@ -890,7 +969,11 @@
     $("#btnOpenDonate2")?.addEventListener("click", openDonate);
     $("#btnZoomQr")?.addEventListener("click", openDonate);
     $$("[data-close-donate]").forEach((el) => el.addEventListener("click", closeDonate));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal && !modal.hidden) closeDonate(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (modal && !modal.hidden) closeDonate();
+      if (sheetModal && !sheetModal.hidden) closeSheetModal();
+    });
 
     $$("[data-copy-acct]").forEach((btn) => btn.addEventListener("click", async () => {
       const acct = btn.dataset.copyAcct;

@@ -336,6 +336,39 @@ th.num {
   width: 100%;
   font-weight: 500;
 }
+.sheet-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sheet-group select {
+  min-width: 150px;
+  max-width: 220px;
+}
+.sheet-modal-box {
+  text-align: left;
+}
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.sheet-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sheet-form input[type="text"] {
+  width: 100%;
+}
+.sheet-form .modal-actions {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
 
 .page-head h1 {
   margin: 0 0 4px;
