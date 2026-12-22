@@ -957,8 +957,15 @@
       e.target.value = "";
     });
     $("#btnReset").addEventListener("click", () => {
-      if (!confirm("Xóa toàn bộ điểm đã nhập?")) return;
-      state = structuredClone(defaults); save(); $("#includeF").checked = false; renderProgram();
+      const cur = activeSheet();
+      if (!confirm(`Xóa toàn bộ điểm trong bảng "${cur.name}"? Các bảng điểm khác không bị ảnh hưởng.`)) return;
+      state = structuredClone(defaults);
+      save();
+      const inc = $("#includeF"); if (inc) inc.checked = false;
+      const tgt = $("#target"); if (tgt) tgt.value = state.target;
+      renderProgram();
+      renderPredict();
+      renderImprove();
     });
 
     // Donate QR modal & copy account number
