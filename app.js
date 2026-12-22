@@ -1,11 +1,11 @@
 (() => {
   "use strict";
 
-  const P = window.PROGRAM;
+  const PROGRAMS = window.PROGRAMS || { luat: window.PROGRAM };
   const SCALE = window.GRADE_SCALE;
   const SPECIAL = window.SPECIAL_GRADES || [];
   const SPECIAL_MAP = Object.fromEntries(SPECIAL.map((s) => [s.letter, s]));
-  const STORE_KEY = "gpa-luat-sgu-2428";
+  const MAJOR_KEY = "sgu_major";
   const GRAD_CLASSES = [
     { min: 3.6, name: "Xuất sắc" },
     { min: 3.2, name: "Giỏi" },
@@ -16,9 +16,13 @@
 
   // ---------- State ----------
   const defaults = { scores: {}, retake: {}, retakeOn: {}, picked: {}, tn: "KLTN", includeF: false, target: 3.2 };
+  const urlMajor = new URLSearchParams(location.search).get("major");
+  let currentMajor = (urlMajor && PROGRAMS[urlMajor]) ? urlMajor : (PROGRAMS[localStorage.getItem(MAJOR_KEY)] ? localStorage.getItem(MAJOR_KEY) : "luat");
+  let P = PROGRAMS[currentMajor];
+  let STORE_KEY = P.storeKey || `gpa-${currentMajor}-sgu-2428`;
   let state = load();
   let statusFilter = "all"; // "all" | "filled" | "empty"
-  const collapsedBlocks = {};
+  let collapsedBlocks = {};
 
   function load() {
     try {
@@ -52,9 +56,51 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
 
-  const groups = P.blocks.flatMap((b) => b.groups.map((g) => ({ ...g, block: b })));
-  const courseIndex = {};
-  groups.forEach((g) => groupCourses(g, true).forEach((c) => (courseIndex[c.code] = { ...c, group: g })));
+  let groups = [];
+  let courseIndex = {};
+  function rebuildProgramIndex() {
+    groups = P.blocks.flatMap((b) => b.groups.map((g) => ({ ...g, block: b })));
+    courseIndex = {};
+    groups.forEach((g) => groupCourses(g, true).forEach((c) => (courseIndex[c.code] = { ...c, group: g })));
+  }
+  rebuildProgramIndex();
+
+  function syncMajorUI() {
+    document.title = `GPA ${P.shortName || P.major} SGU – Tính & dự đoán điểm tích lũy (${P.cohort})`;
+    const brandName = $("#brandName"); if (brandName) brandName.textContent = `GPA ${P.shortName || P.major} SGU`;
+    const brandMeta = $("#brandMeta"); if (brandMeta) brandMeta.textContent = `${P.majorCode} · ${P.cohort}`;
+    const pageTitle = $("#pageTitle"); if (pageTitle) pageTitle.textContent = `Theo dõi & dự đoán GPA ngành ${P.major}`;
+    const pageSub = $("#pageSub"); if (pageSub) pageSub.textContent = `${P.university} · Chương trình đào tạo ${P.totalCredits} tín chỉ áp dụng thang điểm mới từ khóa 2025`;
+    const footSrc = $("#footerSource"); if (footSrc && P.footerSource) footSrc.textContent = P.footerSource;
+    $$("#majorSwitch .seg-btn").forEach((b) => {
+      const active = b.dataset.major === currentMajor;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    const semEl = $("#filterSem");
+    if (semEl) {
+      const sems = [...new Set(Object.values(courseIndex).map((c) => c.semester))].sort((a, b) => a - b);
+      semEl.innerHTML = `<option value="">Tất cả học kỳ</option>` + sems.map((s) => `<option value="${s}">Học kỳ ${s}</option>`).join("");
+    }
+  }
+
+  function setMajor(id) {
+    if (!PROGRAMS[id] || id === currentMajor) return;
+    currentMajor = id;
+    localStorage.setItem(MAJOR_KEY, id);
+    P = PROGRAMS[id];
+    STORE_KEY = P.storeKey || `gpa-${id}-sgu-2428`;
+    state = load();
+    collapsedBlocks = {};
+    rebuildProgramIndex();
+    const inc = $("#includeF"); if (inc) inc.checked = state.includeF;
+    const tgt = $("#target"); if (tgt) tgt.value = state.target;
+    const searchEl = $("#searchCourse"); if (searchEl) searchEl.value = "";
+    syncMajorUI();
+    renderProgram();
+    renderPredict();
+    renderImprove();
+  }
 
   function groupCourses(g, all = false) {
     if (g.type === "alternative") {
@@ -640,9 +686,14 @@
       obs.observe(overview);
     }
 
+    // Major switcher
+    $("#majorSwitch")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-major]");
+      if (btn) setMajor(btn.dataset.major);
+    });
+
     // Semester filter
-    const sems = [...new Set(Object.values(courseIndex).map((c) => c.semester))].sort((a, b) => a - b);
-    $("#filterSem").innerHTML += sems.map((s) => `<option value="${s}">Học kỳ ${s}</option>`).join("");
+    syncMajorUI();
     $("#filterSem").addEventListener("change", renderProgram);
 
     // Status segmented filter
@@ -809,7 +860,7 @@
     // Export / Import / Reset
     $("#btnExport").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "diem-luat-sgu.json" });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: P.exportFile || `diem-${currentMajor}-sgu.json` });
       a.click(); URL.revokeObjectURL(a.href);
     });
     $("#fileImport").addEventListener("change", async (e) => {
